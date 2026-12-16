@@ -75,9 +75,9 @@ class test_KSerialiser {
                             parameter(setOf(),"prop1", "String")
                         }
                         propertyOf(setOf(CMP,VAL),"prop1","String")
-                        propertyOf(setOf(CMP, VAR),"comp","String")
-                        propertyOf(setOf(REF, VAR),"refr","String")
-                        propertyOf(setOf(CMP, VAR),"prop2","String")
+                        propertyOf(setOf(CMP, VAR),"comp","TestClassAAA")
+                        propertyOf(setOf(REF, VAR),"refr","TestClassAAA")
+                        propertyOf(setOf(CMP, VAR),"prop2","Integer")
                     }
                 }
             }
