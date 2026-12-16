@@ -26,7 +26,6 @@ plugins {
     alias(libs.plugins.dokka)
     alias(libs.plugins.buildconfig)
     alias(libs.plugins.exportPublic)
-    signing
     alias(libs.plugins.vanniktech.maven.publish)
 }
 val kotlin_languageVersion = org.jetbrains.kotlin.gradle.dsl.KotlinVersion.KOTLIN_2_4
@@ -147,22 +146,11 @@ tasks.named<Test>("jvmTest") {
     }
 }
 
-signing {
-    setRequired( {  gradle.taskGraph.hasTask("uploadArchives") })
-    useGpgCmd()
-    val publishing = project.properties["publishing"] as PublishingExtension
-    sign(publishing.publications)
-}
-val signTasks = tasks.matching { it.name.matches(Regex("sign(.)+")) }.toTypedArray()
-tasks.forEach {
-    when {
-        it.name.matches(Regex("publish(.)+")) -> {
-            it.mustRunAfter(*signTasks)
-        }
-    }
-}
-
 mavenPublishing {
+    // vanniktech signs every publication. Signing is only required for non-SNAPSHOT versions;
+    // the key is given as the Gradle properties signingInMemoryKey / signingInMemoryKeyPassword
+    // (or env ORG_GRADLE_PROJECT_signingInMemoryKey...). With a SNAPSHOT version and no key,
+    // the sign tasks are skipped, so publishToMavenLocal needs no key.
     signAllPublications()
     publishToMavenCentral(automaticRelease = false)
 
