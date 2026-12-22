@@ -214,7 +214,7 @@ class FromHJsonConverter(
         val ns = clsName.substringBeforeLast(".")
         val sn = SimpleName(clsName.substringAfterLast("."))
         //TODO: use qualified name when we can
-        val st = registry.findFirstDefinitionByNameOrNull(sn) as SingletonType? ?: error("Cannot find SingletonType $clsName, is it in the konfiguration")
+        val st = registry.findFirstDefinitionOrNull(sn) as SingletonType? ?: error("Cannot find SingletonType $clsName, is it in the konfiguration")
         //val value = json.property[JsonDocument.VALUE]!!.asString().value
         val obj = st.objectInstance()
         resolvedReference[path] = obj
@@ -242,7 +242,7 @@ class FromHJsonConverter(
         val ns = clsName.front.value
         val sn = clsName.last
         //TODO: use ns and Qualified name when JS supports it
-        val dt = registry.findFirstDefinitionByNameOrNull(sn)
+        val dt = registry.findFirstDefinitionOrNull(sn)
         val obj = when (dt) {
             null -> error("Cannot find datatype $clsName, is it in the konfiguration")
             is ValueType -> {
@@ -289,7 +289,7 @@ class FromHJsonConverter(
                         resolvedReference[path] = obj
 
                         // TODO: change this to enable nonExplicit properties, once JS reflection works
-                        val memberProps = dt.allProperty.values
+                        val memberProps = dt.allProperty
                             .filter { it.isReadWrite }
                             .filterNot { mp -> constructorParams.any { cp -> cp.name.value == mp.name.value } }
                         memberProps.forEach {
