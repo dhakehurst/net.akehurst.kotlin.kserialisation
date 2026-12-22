@@ -209,7 +209,7 @@ class FromJsonConverter(
         val ns = clsName.substringBeforeLast(".")
         val sn = SimpleName(clsName.substringAfterLast("."))
         //TODO: use qualified name when we can
-        val st = registry.findFirstDefinitionByNameOrNull(sn) as SingletonType? ?: error("Cannot find SingletonType $clsName, is it in the konfiguration")
+        val st = registry.findFirstDefinitionOrNull(sn) as SingletonType? ?: error("Cannot find SingletonType $clsName, is it in the konfiguration")
         //val value = json.property[JsonDocument.VALUE]!!.asString().value
         val obj = st.objectInstance()
         resolvedReference[path] = obj
@@ -231,7 +231,7 @@ class FromJsonConverter(
         val ns = clsName.substringBeforeLast(".")
         val sn = SimpleName(clsName.substringAfterLast("."))
         //TODO: use qualified name when we can
-        val et = registry.findFirstDefinitionByNameOrNull(sn) as EnumType? ?: error("Cannot find enum $clsName, is it in the konfiguration")
+        val et = registry.findFirstDefinitionOrNull(sn) as EnumType? ?: error("Cannot find enum $clsName, is it in the konfiguration")
         val value = json.property[JsonDocument.VALUE]!!.asString().value
         return et.valueOf(value)
     }
@@ -243,7 +243,7 @@ class FromJsonConverter(
         val ns = clsName.front
         val sn = clsName.last
         //TODO: use ns
-        val dt = registry.findFirstDefinitionByNameOrNull(sn)
+        val dt = registry.findFirstDefinitionOrNull(sn)
         val obj = when (dt) {
             null -> error("Cannot find datatype $clsName, is it in the registered Konfigurations")
             is ValueType -> {
@@ -289,7 +289,7 @@ class FromJsonConverter(
                         resolvedReference[path] = obj
 
                         // TODO: change this to enable nonExplicit properties, once JS reflection works
-                        val memberProps = dt.allProperty.values
+                        val memberProps = dt.allProperty
                             .filter { it.isReadWrite }
                             .filterNot { mp -> constructorParams.any { cp -> cp.name.value == mp.name.value } }
                         memberProps.forEach {

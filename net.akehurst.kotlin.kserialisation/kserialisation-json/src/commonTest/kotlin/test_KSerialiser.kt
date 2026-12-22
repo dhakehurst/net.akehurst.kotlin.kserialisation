@@ -143,7 +143,7 @@ class test_KSerialiser {
 
         val actual = this.sut.toJson(root, root)
 
-        val dt = sut.registry.findFirstDefinitionByNameOrNull(SimpleName(runtimeTypeName))!!
+        val dt = sut.registry.findFirstDefinitionOrNull(SimpleName(runtimeTypeName))!!
         assertEquals(runtimeTypeName, dt.name.value)
 
         val expected = json("expected") {
@@ -156,7 +156,7 @@ class test_KSerialiser {
     @Test
     fun toData_Byte_1() {
 
-        val dt = sut.registry.findFirstDefinitionByNameOrNull(SimpleName("Byte"))!!
+        val dt = sut.registry.findFirstDefinitionOrNull(SimpleName("Byte"))!!
         val root = json("expected") {
             primitiveObject(dt.qualifiedName.value, 1)
         }.toFormattedJsonString("  ", "  ")
@@ -175,7 +175,7 @@ class test_KSerialiser {
 
         val actual = this.sut.toJson(root, root)
 
-        val dt = sut.registry.findFirstDefinitionByNameOrNull(SimpleName("Int"))!!
+        val dt = sut.registry.findFirstDefinitionOrNull(SimpleName("Int"))!!
         val expected = json("expected") {
             primitiveObject(dt.qualifiedName.value, root)
         }.toFormattedJsonString("  ", "  ")
@@ -186,7 +186,7 @@ class test_KSerialiser {
     @Test
     fun toData_Int_1() {
 
-        val dt = sut.registry.findFirstDefinitionByNameOrNull(SimpleName("Int"))!!
+        val dt = sut.registry.findFirstDefinitionOrNull(SimpleName("Int"))!!
         val root = json("expected") {
             primitiveObject(dt.qualifiedName.value, 1)
         }.toFormattedJsonString("  ", "  ")
@@ -205,7 +205,7 @@ class test_KSerialiser {
 
         val actual = this.sut.toJson(root, root)
 
-        val dt = sut.registry.findFirstDefinitionByNameOrNull(SimpleName("Long"))!!
+        val dt = sut.registry.findFirstDefinitionOrNull(SimpleName("Long"))!!
         val expected = json("expected") {
             primitiveObject(dt.qualifiedName.value, root)
         }.toFormattedJsonString("  ", "  ")
@@ -217,7 +217,7 @@ class test_KSerialiser {
     @Test
     fun toData_Long_1() {
 
-        val dt = sut.registry.findFirstDefinitionByNameOrNull(SimpleName("Long"))!!
+        val dt = sut.registry.findFirstDefinitionOrNull(SimpleName("Long"))!!
         val root = json("expected") {
             primitiveObject(dt.qualifiedName.value, 1)
         }.toFormattedJsonString("  ", "  ")
@@ -315,7 +315,7 @@ class test_KSerialiser {
 
         val actual = this.sut.toJson(root, root)
 
-        val dt = sut.registry.findFirstDefinitionByNameOrNull(SimpleName("Instant"))!!
+        val dt = sut.registry.findFirstDefinitionOrNull(SimpleName("Instant"))!!
 
         val expected = json("expected") {
             primitiveObject(dt.qualifiedName.value, now.toEpochMilliseconds())
@@ -328,7 +328,7 @@ class test_KSerialiser {
     fun toData_Instant() {
 
         val now = Clock.System.now()
-        val dt = sut.registry.findFirstDefinitionByNameOrNull(SimpleName("Instant"))!!
+        val dt = sut.registry.findFirstDefinitionOrNull(SimpleName("Instant"))!!
         val root = json("expected") {
             primitiveObject(dt.qualifiedName.value, now.toEpochMilliseconds())
         }.toFormattedJsonString("  ", "  ")
@@ -562,7 +562,7 @@ class test_KSerialiser {
 
         val root = TestClassAAA("1: hello", null)
         root.prop2 = (5)
-        val dtA = sut.registry.findFirstDefinitionByNameOrNull(SimpleName("TestClassAAA"))!!
+        val dtA = sut.registry.findFirstDefinitionOrNull(SimpleName("TestClassAAA"))!!
 
         val actual = this.sut.toJson(root, root)
 
@@ -583,7 +583,7 @@ class test_KSerialiser {
     @Test
     fun toData_A() {
 
-        val dtA = sut.registry.findFirstDefinitionByNameOrNull(SimpleName("TestClassAAA"))!!
+        val dtA = sut.registry.findFirstDefinitionOrNull(SimpleName("TestClassAAA"))!!
 
         val json = json("expected") {
             objectReferenceable(dtA.qualifiedName.value) {
@@ -607,7 +607,7 @@ class test_KSerialiser {
         val root = TestClassAAA("1: hello", TestClassAAA("1.3", null))
         root.prop2 = (5)
         root.comp?.refr = root
-        val dtA = sut.registry.findFirstDefinitionByNameOrNull(SimpleName("TestClassAAA"))!!
+        val dtA = sut.registry.findFirstDefinitionOrNull(SimpleName("TestClassAAA"))!!
 
         val actual = this.sut.toJson(root, root)
 
@@ -639,7 +639,7 @@ class test_KSerialiser {
     @Test
     fun toData_A_2() {
         //FIXME: this does not work in JS tests because the getters/setters are not included as properties by kotlinx-reflect!
-        val dtA = sut.registry.findFirstDefinitionByNameOrNull(SimpleName("TestClassAAA"))!!
+        val dtA = sut.registry.findFirstDefinitionOrNull(SimpleName("TestClassAAA"))!!
         println("dta = $dtA")
         println(KotlinxReflect.registeredClasses)
         println("dta = ${dtA.clazz}")

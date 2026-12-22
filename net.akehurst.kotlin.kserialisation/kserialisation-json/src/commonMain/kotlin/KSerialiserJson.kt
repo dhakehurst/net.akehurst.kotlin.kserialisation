@@ -69,7 +69,7 @@ class KSerialiserJson() {
     }
 
     /** The registry's kotlin Array collection type, with element type Any, or null if the registry has no Array type. */
-    private fun arrayTypeOrNull(): TypeInstance? = (registry.findFirstDefinitionByNameOrNull(SimpleName("Array")) as? CollectionType)
+    private fun arrayTypeOrNull(): TypeInstance? = (registry.findFirstDefinitionOrNull(SimpleName("Array")) as? CollectionType)
         ?.type(listOf(StdLibDefault.AnyType.asTypeArgument))
 
     /**
