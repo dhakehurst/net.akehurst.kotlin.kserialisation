@@ -19,6 +19,7 @@ package net.akehurst.kotlin.kserialisation.json
 import net.akehurst.kotlin.json.*
 import net.akehurst.kotlinx.collections.mutableStackOf
 import net.akehurst.kotlinx.komposite.common.DatatypeRegistry
+import net.akehurst.kotlinx.komposite.common.KompositeWalker
 import net.akehurst.kotlinx.komposite.common.PrimitiveMapper
 import net.akehurst.kotlinx.komposite.common.WalkInfo
 import net.akehurst.kotlinx.komposite.common.kompositeWalker
@@ -210,8 +211,18 @@ class KSerialiserJson() {
     fun toJson(root: Any, data: Any): JsonDocument {
         this.reference_cache.clear()
         val doc = JsonDocument("json")
+        val walker = createWalker(root, doc)
+        // with no target type the walker treats a root Array as a List, so give it the Array type
+        val rootType = (data as? Array<*>)?.let { arrayTypeOrNull() }
+        val result = walker.walk(WalkInfo(emptyList(), JsonNull), data, rootType)
+        doc.root = result.acc
+        return doc
+    }
+
+    /** A walker that converts the values it walks into elements of [doc], with reference paths computed from [root]. */
+    private fun createWalker(root: Any, doc: JsonDocument): KompositeWalker<List<String>, JsonValue> {
         val currentObjStack = mutableStackOf<JsonValue>()
-        val walker = kompositeWalker<List<String>, JsonValue>(registry) {
+        return kompositeWalker<List<String>, JsonValue>(registry) {
             configure {
                 ELEMENTS = JsonDocument.ELEMENTS
                 ENTRIES = JsonDocument.ENTRIES
@@ -244,10 +255,15 @@ class KSerialiserJson() {
                 WalkInfo(info.up, json)
             }
             valueType { path, info, data, dt, value, mapper ->
-                val clsName = dt.valueProperty.typeInstance.typeName
-
-                val json = (mapper as PrimitiveMapper<Any, JsonValue>?)?.toRaw?.invoke(value)
-                    ?: error("Do not know how to convert '${clsName}' to json, did you register its converter")
+                val valuePropType = dt.valueProperty.typeInstance
+                val json = when {
+                    null != mapper -> (mapper as PrimitiveMapper<Any, JsonValue>).toRaw.invoke(value)
+                    // a value that is a collection (e.g. the List<String> of a ReferenceKey) is written as a collection, e.g. a $LIST,
+                    // by a walker of its own, so that this walk's record of objects already walked is left as it is
+                    value is Collection<*> || value is Map<*, *> || value is Array<*> ->
+                        createWalker(root, doc).walk(WalkInfo(path, JsonNull), value, valuePropType).acc
+                    else -> error("Do not know how to convert '${valuePropType.typeName}' to json, did you register its converter")
+                }
 
                 val obj = JsonUnreferencableObject()
                 obj.setProperty(JsonDocument.KIND, JsonDocument.ComplexObjectKind.OBJECT.asJsonString)
@@ -360,12 +376,6 @@ class KSerialiserJson() {
                 WalkInfo(info.up, cuObj)
             }
         }
-
-        // with no target type the walker treats a root Array as a List, so give it the Array type
-        val rootType = (data as? Array<*>)?.let { arrayTypeOrNull() }
-        val result = walker.walk(WalkInfo(emptyList(), JsonNull), data, rootType)
-        doc.root = result.acc
-        return doc
     }
 
     /**

@@ -258,10 +258,19 @@ class FromJsonConverter(
         val obj = when (dt) {
             null -> error("Cannot find datatype $clsName, is it in the registered Konfigurations")
             is ValueType -> {
-                val jsonPropValue = json.property[JsonDocument.VALUE]!! //json.property[valProp.name.value]
-                val propClsName = dt.valueProperty.typeInstance.typeName.value
-                val value = this.convertPrimitive(jsonPropValue, propClsName)
-                val obj = dt.constructValueType(value) //TODO: need better error when this fails
+                val jsonPropValue = json.property[JsonDocument.VALUE] ?: throw KSerialiserJsonException("Incorrect JSON, no ${JsonDocument.VALUE} property found for value type '$clsName'")
+                val valuePropType = dt.valueProperty.typeInstance
+                val value = when (valuePropType.resolvedDefinitionOrNull) {
+                    // a collection value (e.g. the List<String> of a ReferenceKey) is written as a collection, e.g. a $LIST
+                    is CollectionType -> this.convertValue(path + JsonDocument.VALUE, jsonPropValue, valuePropType)
+                        ?: throw KSerialiserJsonException("Incorrect JSON, the ${JsonDocument.VALUE} of value type '$clsName' is null")
+                    else -> this.convertPrimitive(jsonPropValue, valuePropType.typeName.value)
+                }
+                // the type model's own constructor function, if it gives one, is used before reflection:
+                // reflection cannot always choose between constructors, e.g. ReferenceKey(List<String>) and ReferenceKey(vararg String)
+                val execution = dt.constructors.firstOrNull { 1 == it.parameters.size }?.execution
+                val obj = execution?.invoke(listOf(value))
+                    ?: dt.constructValueType(value) //TODO: need better error when this fails
                 obj
             }
 
