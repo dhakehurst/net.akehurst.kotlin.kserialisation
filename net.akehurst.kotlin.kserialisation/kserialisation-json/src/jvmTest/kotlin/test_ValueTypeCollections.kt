@@ -33,8 +33,8 @@ data class TestKeyedCCC(
 )
 
 /**
- * Round trips of value types whose value is a collection, e.g. kotlinx-utils' ReferenceKey, whose value is a List<String>.
- * The value is written as a collection (a $LIST) under the value type's $value.
+ * Round trips of value types whose value is a collection: agl's std ReferenceKey (kotlinx-utils' ReferenceKey), whose value is a List<String>.
+ * The value is written as a collection (a $LIST) under the value type's $value, and read back by reflection.
  */
 class test_ValueTypeCollections {
 
@@ -44,16 +44,7 @@ class test_ValueTypeCollections {
     fun setup() {
         this.sut.registerKotlinStdPrimitives()
         this.sut.configureFromTypeModel(typesDomain("test", true, listOf(StdLibDefault)) {
-            namespace("net.akehurst.kotlinx.utils", listOf("std")) {
-                value("ReferenceKey", ReferenceKey::class) {
-                    constructor_ {
-                        parameter(setOf(VAL), "part", "List") { typeArgument("String") }
-                        // reflection finds two constructors that accept a List (the vararg one too), so give the one to use
-                        execution { args -> ReferenceKey(args[0] as List<String>) }
-                    }
-                }
-            }
-            namespace("net.akehurst.kotlin.kserialisation.json.test", listOf("std", "net.akehurst.kotlinx.utils")) {
+            namespace("net.akehurst.kotlin.kserialisation.json.test", listOf("std")) {
                 data("TestKeyedCCC") {
                     constructor_ {
                         parameter(setOf(), "key", "ReferenceKey")
