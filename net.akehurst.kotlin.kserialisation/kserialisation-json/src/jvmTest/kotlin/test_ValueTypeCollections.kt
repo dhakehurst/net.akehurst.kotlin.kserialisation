@@ -79,7 +79,7 @@ class test_ValueTypeCollections {
 
     @Test
     fun ReferenceKey_root() {
-        val data = ReferenceKey("a", "b", "c")
+        val data = ReferenceKey(listOf("a", "b", "c"))
         val (json, actual) = roundTrip(data)
         assertTrue(json.contains("\"\$value\":{\"\$kind\":\"\$LIST\""), json)
         assertEquals(data, actual)
@@ -94,14 +94,14 @@ class test_ValueTypeCollections {
 
     @Test
     fun ReferenceKey_as_properties() {
-        val data = TestKeyedCCC(ReferenceKey("a"), listOf(ReferenceKey("x", "y"), ReferenceKey("x", "y"), ReferenceKey("a.b")))
+        val data = TestKeyedCCC(ReferenceKey(listOf("a")), listOf(ReferenceKey(listOf("x", "y")), ReferenceKey(listOf("x", "y")), ReferenceKey(listOf("a.b"))))
         val (json, actual) = roundTrip(data)
         assertEquals(data, actual)
     }
 
     @Test
     fun list_of_ReferenceKey() {
-        val data = listOf(ReferenceKey("a", "b"), ReferenceKey("c"))
+        val data = listOf(ReferenceKey(listOf("a", "b")), ReferenceKey(listOf("c")))
         val (json, actual) = roundTrip(data)
         assertEquals(data, actual)
     }
