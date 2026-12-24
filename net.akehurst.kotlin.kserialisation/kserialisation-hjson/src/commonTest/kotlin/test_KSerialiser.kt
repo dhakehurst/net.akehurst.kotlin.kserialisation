@@ -218,13 +218,16 @@ class test_KSerialiser {
 
         val actual = this.sut.toHJson(root, root)
 
-        val dt = sut.registry.findFirstDefinitionOrNull(SimpleName("Long"))!!
+        val dt = sut.registry.findTypeDeclarationByKClass(Long::class)!!
         val expected = hjson("expected") {
             primitiveObject(dt.qualifiedName.value, root)
         }.toHJsonString()
 
 
         assertEquals(expected, actual.toHJsonString())
+        // reads back as the same value and type
+        val back: Long = this.sut.toData(actual.toHJsonString())
+        assertEquals(root, back)
     }
 
     @Test
@@ -328,13 +331,16 @@ class test_KSerialiser {
 
         val actual = this.sut.toHJson(root, root)
 
-        val dt = sut.registry.findFirstDefinitionOrNull(SimpleName("Instant"))!!
+        val dt = sut.registry.findTypeDeclarationByKClass(Instant::class)!!
 
         val expected = hjson("expected") {
             primitiveObject(dt.qualifiedName.value, now.toEpochMilliseconds())
         }.toHJsonString()
 
         assertEquals(expected, actual.toHJsonString())
+        // reads back as the same value and type
+        val back: Instant = this.sut.toData(actual.toHJsonString())
+        assertEquals(root.toEpochMilliseconds(), back.toEpochMilliseconds())
     }
 
     @Test
