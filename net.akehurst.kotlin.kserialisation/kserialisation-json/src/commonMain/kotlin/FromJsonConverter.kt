@@ -216,12 +216,23 @@ class FromJsonConverter(
         return obj
     }
 
+    /**
+     * The mapper for the primitive type written as [clsName]: found by the implementation class of the type of that
+     * qualified name (e.g. agl's std.Integer is implemented by kotlin.Long), else by the simple name of a mapped class.
+     */
+    private fun primitiveMapperFor(clsName: String): PrimitiveMapper<*, *>? {
+        val impl = this.registry.findTypeByQualifiedNameOrNull(QualifiedName(clsName))?.implementation
+        return impl?.let { this.registry.findPrimitiveMapperByKClass(it) }
+            ?: this.registry.findPrimitiveMapperBySimpleName(clsName.substringAfterLast("."))
+    }
+
     private fun convertObject2Primitive(path: List<String>, json: JsonObject, targetType: TypeInstance?): Any {
         val clsName = json.property[JsonDocument.CLASS]!!.asString().value
         val ns = clsName.substringBeforeLast(".")
         val sn = clsName.substringAfterLast(".")
         //TODO: use qualified name when we can
-        val mapper = this.registry.findPrimitiveMapperBySimpleName(sn) ?: throw KSerialiserJsonException("Do not know how to convert ${sn} from json, did you register its converter")
+        val mapper = this.primitiveMapperFor(clsName)
+            ?: throw KSerialiserJsonException("Do not know how to convert ${clsName} from json, did you register its converter")
         return (mapper as PrimitiveMapper<Any, JsonObject>).toPrimitive(json)
 
     }
