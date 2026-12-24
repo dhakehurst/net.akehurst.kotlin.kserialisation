@@ -48,6 +48,8 @@ class test_ValueTypeCollections {
                 value("ReferenceKey", ReferenceKey::class) {
                     constructor_ {
                         parameter(setOf(VAL), "part", "List") { typeArgument("String") }
+                        // reflection finds two constructors that accept a List (the vararg one too), so give the one to use
+                        execution { args -> ReferenceKey(args[0] as List<String>) }
                     }
                 }
             }

@@ -255,7 +255,11 @@ class FromJsonConverter(
                         ?: throw KSerialiserJsonException("Incorrect JSON, the ${JsonDocument.VALUE} of value type '$clsName' is null")
                     else -> this.convertPrimitive(jsonPropValue, valuePropType.typeName.value)
                 }
-                val obj = dt.constructValueType(value) //TODO: need better error when this fails
+                // the type model's own constructor function, if it gives one, is used before reflection:
+                // reflection cannot always choose between constructors, e.g. ReferenceKey(List<String>) and ReferenceKey(vararg String)
+                val execution = dt.constructors.firstOrNull { 1 == it.parameters.size }?.execution
+                val obj = execution?.invoke(listOf(value))
+                    ?: dt.constructValueType(value) //TODO: need better error when this fails
                 obj
             }
 
