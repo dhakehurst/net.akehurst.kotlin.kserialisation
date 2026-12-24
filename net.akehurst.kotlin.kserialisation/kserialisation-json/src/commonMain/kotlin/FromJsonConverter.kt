@@ -247,9 +247,14 @@ class FromJsonConverter(
         val obj = when (dt) {
             null -> error("Cannot find datatype $clsName, is it in the registered Konfigurations")
             is ValueType -> {
-                val jsonPropValue = json.property[JsonDocument.VALUE]!! //json.property[valProp.name.value]
-                val propClsName = dt.valueProperty.typeInstance.typeName.value
-                val value = this.convertPrimitive(jsonPropValue, propClsName)
+                val jsonPropValue = json.property[JsonDocument.VALUE] ?: throw KSerialiserJsonException("Incorrect JSON, no ${JsonDocument.VALUE} property found for value type '$clsName'")
+                val valuePropType = dt.valueProperty.typeInstance
+                val value = when (valuePropType.resolvedDefinitionOrNull) {
+                    // a collection value (e.g. the List<String> of a ReferenceKey) is written as a collection, e.g. a $LIST
+                    is CollectionType -> this.convertValue(path + JsonDocument.VALUE, jsonPropValue, valuePropType)
+                        ?: throw KSerialiserJsonException("Incorrect JSON, the ${JsonDocument.VALUE} of value type '$clsName' is null")
+                    else -> this.convertPrimitive(jsonPropValue, valuePropType.typeName.value)
+                }
                 val obj = dt.constructValueType(value) //TODO: need better error when this fails
                 obj
             }
