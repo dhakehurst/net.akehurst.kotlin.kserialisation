@@ -22,7 +22,7 @@ import kotlin.test.assertEquals
 // Regression tests for https://github.com/dhakehurst/net.akehurst.kotlin.kserialisation/issues/1
 // - nested arrays failed to parse when the value spanned multiple lines
 // - a trailing comma inside an array failed to parse
-// Both parse from v2.3.21 onwards (grammar rewrite in 0ea0b20); these pin that behaviour.
+// Both parse from v2.3.21 onwards (grammar changed in 13f5071); these pin that behaviour.
 class test_HJson_issue_1 {
 
     @Test
